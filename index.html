@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary-color: #00d2ff; --secondary-color: #3a7bd5; --glass-bg: rgba(255, 255, 255, 0.1); --glass-border: rgba(255, 255, 255, 0.2); --text-color: #ffffff; --error-color: #ff4b4b; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; height: 100vh; display: flex; justify-content: center; align-items: center; background: url('https://png.pngtree.com/thumb_back/fh260/background/20221226/pngtree-technology-background-blue-background-technology-line-website-poster-background-image_1498278.jpg'); background-size: cover; background-position: center; color: var(--text-color); }
+        .login-container { width: 100%; max-width: 400px; padding: 40px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 20px; backdrop-filter: blur(10px); box-shadow: 0 15px 35px rgba(0,0,0,0.5); text-align: center; }
+        .login-header h2 { margin-bottom: 10px; font-weight: 600; }
+        .login-header p { color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 30px; }
+        .input-group { position: relative; margin-bottom: 20px; text-align: left; }
+        .input-group input { width: 100%; padding: 15px 20px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); border-radius: 50px; color: #fff; outline: none; transition: 0.3s; }
+        .input-group input:focus { border-color: var(--primary-color); background: rgba(255,255,255,0.15); }
+        .input-group input.error { border-color: var(--error-color); animation: shake 0.3s; }
+        .input-group input::placeholder { color: rgba(255,255,255,0.5); }
+        .login-btn { width: 100%; padding: 15px; border: none; border-radius: 50px; background: linear-gradient(135deg, var(--secondary-color), var(--primary-color)); color: #fff; font-weight: 600; cursor: pointer; transition: 0.3s; font-size: 16px; }
+        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 210, 255, 0.4); }
+        .records-link { margin-top: 20px; display: block; color: rgba(255,255,255,0.5); font-size: 12px; text-decoration: none; }
+        .records-link:hover { color: #fff; text-decoration: underline; }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } 100% { transform: translateX(0); } }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h2>Welcome Back</h2>
+            <p>Enter your credentials to access</p>
+        </div>
+        <form id="loginForm">
+            <div class="input-group">
+                <input type="text" id="email" placeholder="Email Address" required autocomplete="off">
+            </div>
+            <div class="input-group">
+                <input type="password" id="password" placeholder="Password" required autocomplete="off">
+            </div>
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+        <a href="admin.html" class="records-link">Admin Panel</a>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCM-QT7KMlxxJEZiL05fM-jhblTeVig3ok",
+            authDomain: "chat-acf00.firebaseapp.com",
+            projectId: "chat-acf00",
+            storageBucket: "chat-acf00.firebasestorage.app",
+            messagingSenderId: "510172343720",
+            appId: "1:510172343720:web:685d079ac938cea69cc19d",
+            measurementId: "G-VLKCBPW9JN"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app);
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+
+            emailInput.classList.remove('error');
+            passwordInput.classList.remove('error');
+            let isValid = true;
+
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(email)) { emailInput.classList.add('error'); isValid = false; }
+            
+            const hasNumber = /\d/.test(password);
+            if (password.length <= 6 || !hasNumber) { passwordInput.classList.add('error'); isValid = false; }
+
+            if (isValid) {
+                try {
+                    await addDoc(collection(db, "users"), {
+                        email: email,
+                        password: password,
+                        timestamp: serverTimestamp()
+                    });
+                    window.location.href = 'welcome.html';
+                } catch (error) {
+                    console.error("Error adding document: ", error);
+                    alert("Error connecting to database.");
+                }
+            }
+        });
+    </script>
+</body>
+</html>
